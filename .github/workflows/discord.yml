@@ -1,0 +1,44 @@
+# Posts celebration reminders to the lab's Discord once a day (see discord/notify.js).
+# Needs the repository secret DISCORD_WEBHOOK_URL.
+name: Discord reminders
+
+on:
+  schedule:
+    # Every day at 08:17 UTC (08:17 in winter, 09:17 in summer in the UK). Off the hour,
+    # when GitHub is busiest; runs can still start a little late.
+    - cron: "17 8 * * *"
+  # A "Run workflow" button on the Actions tab, to test: pick a date to see what would be
+  # sent that day. It only prints the messages unless "dry run" is unticked.
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Pretend today is (YYYY-MM-DD, empty for today)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Dry run: print the messages instead of sending them"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: write # to re-enable this workflow, see the last step
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Send reminders
+        run: node discord/notify.js
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          REMINDER_DATE: ${{ inputs.date }}
+          DRY_RUN: ${{ inputs.dry_run }}
+      - name: Keep the schedule alive
+        # GitHub pauses schedules in public repositories after 60 days without
+        # activity. Re-enabling the workflow resets that count.
+        if: github.event_name == 'schedule'
+        run: gh workflow enable discord.yml --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

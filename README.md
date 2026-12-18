@@ -60,6 +60,37 @@ python -m http.server 8000
 then open <http://localhost:8000>. Add `?date=2027-06-21` to the address to see the page
 as it will look on another day.
 
+## Discord reminders
+
+The lab's Discord gets a message two weeks before each celebration ("Time to plan
+something!") and on the day itself. [`discord/notify.js`](discord/notify.js) works out the
+reminders from the same code as the page, and a GitHub Actions workflow
+([`.github/workflows/discord.yml`](.github/workflows/discord.yml)) runs it every morning and
+posts through a Discord webhook. To change the messages or when they are sent, edit
+`REMINDERS` at the top of the script.
+
+Setting it up:
+
+1. In Discord: *Server Settings → Integrations → Webhooks → New Webhook*. Pick the channel,
+   give it a name and a picture ([`discord/avatar.png`](discord/avatar.png): the lab's
+   logo in the calendar's wheel), and *Copy Webhook URL*. Keep that URL private: anyone
+   who has it can post in the channel.
+2. On GitHub: *Settings → Secrets and variables → Actions → New repository secret*, named
+   `DISCORD_WEBHOOK_URL`, with the URL as its value.
+3. To test: *Actions → Discord reminders → Run workflow*, with a date such as `2026-12-07`
+   (two weeks before Nightfest). The log shows what would be sent; untick *dry run* to send
+   it for real.
+
+Locally, with [Node.js](https://nodejs.org) (or [Bun](https://bun.sh)):
+
+```sh
+node discord/notify.js --date 2026-12-07 --dry-run
+```
+
+GitHub pauses scheduled workflows in public repositories after 60 days without activity.
+The workflow re-enables itself to prevent this; if it is ever paused anyway, GitHub sends an
+email, and the *Actions* tab has a button to turn it back on.
+
 ## Publishing
 
 The page is served by GitHub Pages: *Settings → Pages → Build and deployment → Deploy from a
