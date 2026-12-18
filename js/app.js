@@ -118,7 +118,8 @@
   // ---------------------------------------------------------------------------
   // The wheel, drawn as a medieval astronomical clock: a painted face (lapis for
   // the Bright Days, night for the Dark Nights), a golden ouroboros as the rim,
-  // celebrations set on the gold as red suns (solar) and blue-violet moons (lunar),
+  // celebrations set on the gold as red suns (solar), blue-violet moons (lunar)
+  // and green crowns (heritage),
   // and a gilded sun on the hand.
   // ---------------------------------------------------------------------------
   var DEG = 180 / Math.PI;
@@ -141,6 +142,25 @@
     return out;
   }
 
+  // Points along a quadratic Bezier
+  function quadratic(p0, c, p1, n) {
+    var out = [];
+    for (var i = 1; i <= n; i++) {
+      var t = i / n, u = 1 - t;
+      out.push([u * u * p0[0] + 2 * u * t * c[0] + t * t * p1[0], u * u * p0[1] + 2 * u * t * c[1] + t * t * p1[1]]);
+    }
+    return out;
+  }
+
+  // A polyline moved sideways by d, to the right of its direction of travel
+  function offsetLine(pts, d) {
+    return pts.map(function (p, i) {
+      var a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      var dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1;
+      return [p[0] + d * dy / n, p[1] - d * dx / n];
+    });
+  }
+
   // A local frame on the rim at angle a0: x runs along the rim (clockwise, user
   // units), y runs outwards from the spine. Returns a function mapping [x, y].
   function rimFrame(a0, scale) {
@@ -154,9 +174,9 @@
       stops.forEach(function (s, i) { el("stop", { offset: s, class: id + "-" + i }, g); });
     }
     // Gold, bevelled across the width of the rim (a radial gradient centred on the wheel)
-    var rg = R + 30;
+    var rg = R + 36;
     gradient("radialGradient", "gold-bevel",
-      [R - 30, R - SNAKE_W, R - 3, R + 4, R + SNAKE_W, R + 30].map(function (r) { return (r / rg).toFixed(4); }),
+      [R - 36, R - SNAKE_W, R - 3, R + 4, R + SNAKE_W, R + 36].map(function (r) { return (r / rg).toFixed(4); }),
       { gradientUnits: "userSpaceOnUse", cx: 0, cy: 0, r: rg });
     // ...and lit from the top left
     gradient("linearGradient", "gold-sheen", [0, 0.47, 0.53, 1],
@@ -166,18 +186,34 @@
     gradient("linearGradient", "enamel-solar", [0, 1], { x1: 0, y1: 0, x2: 1, y2: 1 });
     gradient("radialGradient", "enamel-solar-disc", [0, 0.55, 1], { cx: 0.38, cy: 0.35, r: 0.7 });
     gradient("linearGradient", "enamel-lunar", [0, 1], { x1: 0, y1: 0, x2: 1, y2: 1 });
+    gradient("linearGradient", "enamel-heritage", [0, 1], { x1: 0, y1: 0, x2: 1, y2: 1 });
     gradient("radialGradient", "pearl", [0, 0.35, 0.8, 1], { cx: 0.38, cy: 0.34, r: 0.7 });
+    gradient("radialGradient", "snake-iris", [0, 0.55, 1], { cx: 0.4, cy: 0.36, r: 0.7 });
     gradient("linearGradient", "face-day", [0, 1], { x1: 0, y1: 0, x2: 0, y2: 1 });
     gradient("linearGradient", "face-night", [0, 1], { x1: 0, y1: 0, x2: 0, y2: 1 });
     gradient("radialGradient", "hub", [0, 1]);
   }
 
-  // The rim as an ouroboros. Its body is the year: the head sits at the turn of
-  // the year (angle H) and bites the tail, so the end swallows the beginning.
-  function drawOuroboros(parent, H) {
-    var k = SNAKE_W / 10;                   // the head is drawn for a half-width of 10
-    var tail = H - 6.5 * k / R * DEG;       // tip of the tail, inside the mouth
-    var neck = H + 360 - 54 * k / R * DEG + 0.8;
+  // The rim as an ouroboros. Its body is the year, and it closes at the winter
+  // solstice: the head runs from Blacksun (aNeck) to Nightfest (aSun), its jaws
+  // wide open around Nightfest's sun as if eating it, with the tail entering the
+  // mouth beneath, so the end swallows the beginning. Blacksun falls anywhere
+  // from 1 to 30 days before the solstice: the neck stretches to reach it, and
+  // when it is close the head shrinks (down to about half) so that the neck
+  // still starts at Blacksun.
+  function drawOuroboros(parent, aNeck, aSun) {
+    var FACE = 46;                          // back of the skull to the hinge of the jaws, full size
+    var NAPE = SNAKE_W + 1.5;               // half-width of the neck where it meets the skull
+    var H = aSun - 26 / R * DEG;            // local x = 0: the hinge; the sun sits 26 ahead
+    var avail = (H - aNeck) / DEG * R;      // room from Blacksun to the hinge, along the rim
+    var f = Math.max(0.55, Math.min(1, avail / (FACE + 8)));  // head length scale
+    var fw = 0.55 + 0.45 * f;               // head width scale
+    var faceL = FACE * f;
+    var S = Math.max(faceL + 8, avail);     // neck to hinge
+    var tail = H - 3 * f / R * DEG;         // tip of the tail, at the back of the open mouth
+    var neck = H - S / R * DEG + 360 + 0.8; // the body runs on under the neck
+    function F(p) { return [p[0] * f, p[1] * fw]; }
+    function bez(p0, p1, p2, p3, n) { return cubic(F(p0), F(p1), F(p2), F(p3), n); }
     function halfWidth(a) {
       var t = a - tail;
       return t < 50 ? 1.4 + (SNAKE_W - 1.4) * Math.sin(Math.PI / 2 * t / 50) : SNAKE_W;
@@ -192,12 +228,52 @@
     inner.push(polar(R - SNAKE_W, neck));
     var body = "M" + outer.join("L") + "L" + inner.reverse().join("L") + "Z";
 
-    var bend = rimFrame(H, k);
-    var headPts = [[-54, 10]]
-      .concat(cubic([-54, 10], [-44, 20], [-22, 21], [-9, 13], 14))
-      .concat([[5, 5.5], [-11, 0.5], [2, -7]])
-      .concat(cubic([2, -7], [-12, -19], [-42, -19], [-54, -10], 14));
-    var head = "M" + headPts.map(bend).join("L");
+    // Head, in a local frame (x along the rim towards the jaws, y towards the
+    // centre of the wheel), bent onto the circle. The snake is seen from the
+    // side, the top of its head turned to the centre, so that at the bottom of
+    // the wheel it is upright. The neck swells a little from the body to the
+    // nape; then the skull: a crown with a ridge over the eye, jowls bulging
+    // behind the jaws (the triangular head of a viper), and the jaws, open from
+    // the hinge (x = 0), wide enough to take the sun between them.
+    var frame = rimFrame(H);
+    function bend(p) { return frame([p[0], -p[1]]); }
+    function smooth(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
+    function neckW(x) { return SNAKE_W + (NAPE - SNAKE_W) * smooth((x + S) / (S - faceL)); }
+    var neckTop = [], neckBottom = [], i, x;
+    for (i = 0; i <= 30; i++) { x = -S + (S - faceL) * i / 30; neckTop.push([x, neckW(x)]); }
+    for (i = 1; i <= 30; i++) { x = -faceL - (S - faceL) * i / 30; neckBottom.push([x, -neckW(x)]); }
+    var crown = cubic([-faceL, NAPE], F([-41, 16]), F([-38, 21.6]), F([-30, 22.8]), 10)
+      .concat(bez([-30, 22.8], [-24, 23.6], [-19, 26], [-13, 26], 8))
+      .concat(bez([-13, 26], [-9, 26], [-8, 25.4], [-6, 25.4], 4));
+    var upperOuter = bez([-6, 25.4], [6, 26.4], [18, 31], [27, 35], 12);
+    var snout = bez([27, 35], [31.5, 37], [36, 34.5], [34, 29], 6);
+    var upperInner = bez([34, 29], [26, 26], [12, 16.5], [-5, 0.5], 14);
+    var lowerInner = bez([-5, 0.5], [8, -8], [19, -16], [28, -24], 14);
+    var chin = bez([28, -24], [30.5, -25.6], [30.6, -28.6], [27, -28.6], 5);
+    var lowerOuter = bez([27, -28.6], [17, -25.2], [3, -22.4], [-10, -22.6], 12);
+    var jowl = bez([-10, -22.6], [-18, -22.6], [-25, -26.2], [-32, -23.6], 8)
+      .concat(cubic(F([-32, -23.6]), F([-38, -21.6]), F([-41.5, -16]), [-faceL, -NAPE], 8));
+    var head = "M" + neckTop.concat(crown, upperOuter, snout, upperInner, lowerInner, chin,
+      lowerOuter, jowl, neckBottom).map(bend).join("L");
+    // The inside of the mouth, dark behind the sun, the tail running into it
+    var mouth = [F([-5, 0.5])].concat(lowerInner, bez([28, -24], [21, -9], [23, 15], [34, 29], 10), upperInner);
+
+    // Two curved ivory fangs, one on each jaw, raked back into the mouth.
+    // edge: the lip, i: where the fang sits on it
+    function fang(edge, i, len, base) {
+      var p = edge[i], a = edge[i - 1], b = edge[i + 1];
+      var ux = b[0] - a[0], uy = b[1] - a[1], n = Math.hypot(ux, uy);
+      if (ux < 0) n = -n;                   // u: along the lip, towards the tip of the jaw
+      ux /= n; uy /= n;
+      var nx = -uy, ny = ux;                // across the lip, into the mouth
+      if (nx * (14 * f - p[0]) - ny * p[1] < 0) { nx = -nx; ny = -ny; }
+      function at(along, into) { return [p[0] + ux * along + nx * into, p[1] + uy * along + ny * into]; }
+      var b0 = at(base / 2, 0), b1 = at(-base / 2, 0), tipPt = at(-0.3 * base, len);
+      var pts = [b0].concat(quadratic(b0, at(0.45 * base, 0.6 * len), tipPt, 6),
+        quadratic(tipPt, at(-0.25 * base, 0.45 * len), b1, 6));
+      return "M" + pts.map(bend).join("L") + "Z";
+    }
+    var fangs = fang(upperInner, 4, 9 * fw, 4.4 * fw) + fang(lowerInner, 10, 7.5 * fw, 4 * fw);
 
     // Engraving: each cut is a dark line with a lit edge
     var cuts = "";
@@ -223,14 +299,49 @@
       cuts += curve(polar(R + vc - half * 0.92, s), polar(R + vc, s + stepDeg * 1.15), polar(R + vc + half * 0.92, s));
     }
 
-    // Head: brow, jaw line, collar, nostril
+    // Head: a double collar at the neck, then along the neck the same borders
+    // and scales as the body; on the skull, the borders run on along the crown
+    // and the jowls, with a row of large plates on the crown, a ridge over the
+    // eye, and the fold at the corner of the mouth
+    function polyline(pts) { return pts.length > 1 ? "M" + pts.map(bend).join("L") : ""; }
+    function within(x0, x1) { return function (p) { return p[0] >= x0 && p[0] <= x1; }; }
+    // The eye (kept clear of the jaws, which are drawn again on top, when the head is small)
+    var ex = Math.min(-13 * f, -9.5), ey = 13.5 * fw, er = 4.6 * Math.sqrt(f * fw);
+    var crownLine = offsetLine(neckTop.concat(crown), 3.2);
+    var brow = er + 2.8;
     var headCuts =
-      curve(bend([-34, 13]), bend([-24, 19]), bend([-13, 12])) +
-      curve(bend([-11, 0.5]), bend([-27, -6]), bend([-45, -5])) +
-      curve(bend([-49, 11]), bend([-45, 0]), bend([-49, -11])) +
-      curve(bend([-52, 10.5]), bend([-48, 0]), bend([-52, -10.5]));
+      curve(bend([-S + 8, 12.5]), bend([-S + 12.5, 0]), bend([-S + 8, -12.5])) +
+      curve(bend([-S + 4, 12.3]), bend([-S + 8.5, 0]), bend([-S + 4, -12.3])) +
+      polyline(crownLine.filter(within(-S + 10, ex - brow))) +
+      polyline(offsetLine(jowl.concat(neckBottom), 3.2).filter(within(-S + 10, -14 * f))) +
+      curve(bend([ex - brow, ey + 0.8]), bend([ex - 0.3, ey + 2 * brow - 1]), bend([ex + 0.9 * brow, ey + 1.6])) +
+      curve(bend(F([-5, 0.5])), bend(F([-14, -1.5])), bend(F([-22, 3])));
+    // Plates on the crown, from behind the eye back to the nape, each running
+    // up to the border
+    var px = ex - er - 5.2, base = ey - 2;
+    if (px > -faceL + 5) headCuts += polyline([[px, base], [-faceL + 2, base]]);
+    for (; px > -faceL + 5; px -= 7) {
+      var rim = crownLine.reduce(function (b, p) { return Math.abs(p[0] - px) < Math.abs(b[0] - px) ? p : b; });
+      headCuts += curve(bend([px, rim[1]]), bend([px + 5 * f, (rim[1] + base) / 2]), bend([px, base]));
+    }
+    var hStep = SNAKE_W * 1.15;
+    row = 0;
+    for (x = -S + 14; x < -faceL - hStep; x += hStep / 2, row++) {
+      var hh = (neckW(x) - 3.2) / 2, cy = row % 2 ? hh : -hh;
+      headCuts += curve(bend([x, cy - hh * 0.92]), bend([x + hStep * 1.15, cy]), bend([x, cy + hh * 0.92]));
+    }
+
+    // Jaws: a row of scales along each lip
+    function lipScales(edge, from, to, d) {
+      var lip = offsetLine(edge, 0.9 * fw), line = offsetLine(edge, d);
+      var out = polyline(line.slice(from, to + 1));
+      for (var k = from + 1; k < to; k += 2) out += polyline([lip[k], line[k]]);
+      return out;
+    }
+    var jawCuts = lipScales(upperInner, 1, 11, 3.8 * fw) + lipScales(lowerInner, 2, 12, 3.4 * fw);
 
     var g = el("g", { class: "ouroboros" }, parent);
+    el("path", { d: "M" + mouth.map(bend).join("L") + "Z", class: "snake-mouth" }, g);
     el("path", { d: body, fill: "url(#gold-bevel)" }, g);
     el("path", { d: body, fill: "url(#gold-sheen)" }, g);
     el("path", { d: cuts, class: "engrave-lit" }, g);
@@ -242,11 +353,42 @@
     el("path", { d: headCuts, class: "engrave-lit" }, g);
     el("path", { d: headCuts, class: "engrave" }, g);
     el("path", { d: head, class: "gold-edge" }, g);  // open at the neck, so it flows into the body
-    var eye = bend([-23, 8]), nostril = bend([-1, 4.5]);
-    el("circle", { cx: eye[0], cy: eye[1], r: 3.6, class: "snake-eye" }, g);
-    var glint = bend([-22.2, 8.9]);
-    el("circle", { cx: glint[0], cy: glint[1], r: 1.1, class: "snake-glint" }, g);
-    el("circle", { cx: nostril[0], cy: nostril[1], r: 1.2, class: "snake-eye" }, g);
+
+    // The eye: an amber jewel with a slit pupil, set under the ridge, lit from the top left
+    var ec = [ex, ey], eye = bend(ec);
+    el("circle", { cx: eye[0], cy: eye[1], r: er + 1.2, class: "snake-socket" }, g);
+    el("circle", { cx: eye[0], cy: eye[1], r: er, fill: "url(#snake-iris)" }, g);
+    var pk = 0.8 * er, pw = 0.3 * er;  // half-length and control width of the pupil
+    var pupil = [[ec[0], ec[1] - pk]]
+      .concat(cubic([ec[0], ec[1] - pk], [ec[0] + pw, ec[1] - pk / 2], [ec[0] + pw, ec[1] + pk / 2], [ec[0], ec[1] + pk], 6))
+      .concat(cubic([ec[0], ec[1] + pk], [ec[0] - pw, ec[1] + pk / 2], [ec[0] - pw, ec[1] - pk / 2], [ec[0], ec[1] - pk], 6));
+    el("path", { d: "M" + pupil.map(bend).join("L") + "Z", class: "snake-pupil" }, g);
+    el("circle", { cx: eye[0] - 0.38 * er, cy: eye[1] - 0.38 * er, r: Math.max(0.8, 0.28 * er), class: "snake-glint" }, g);
+
+    // The jaws again, drawn later on top of the celebrations, so that
+    // Nightfest's sun (mouthful) sits inside the open mouth. Both are clipped
+    // at the hinge: the shadow of the jaws does not fall back across the head,
+    // and the rays of the sun do not poke out of the back of the mouth.
+    return function drawJaws(layer, mouthful) {
+      var clip = el("clipPath", { id: "jaws-clip" }, layer);
+      el("path", {
+        d: "M" + [F([-6, 70]), F([-6, 25.4]), F([-5, 0.5]), F([-10, -22.6]), F([-10, -70]), [90, -70], [90, 70]]
+          .map(bend).join("L") + "Z"
+      }, clip);
+      if (mouthful) mouthful.setAttribute("clip-path", "url(#jaws-clip)");
+      var jaws = el("g", { class: "ouroboros jaws", "clip-path": "url(#jaws-clip)" }, layer);
+      var upper = [F([-6, 25.4])].concat(upperOuter, snout, upperInner).map(bend);
+      var lower = [F([-5, 0.5])].concat(lowerInner, chin, lowerOuter).map(bend);
+      var fill = "M" + upper.join("L") + "ZM" + lower.join("L") + "Z";
+      el("path", { d: fill, fill: "url(#gold-bevel)" }, jaws);
+      el("path", { d: fill, fill: "url(#gold-sheen)" }, jaws);
+      el("path", { d: jawCuts, class: "engrave-lit" }, jaws);
+      el("path", { d: jawCuts, class: "engrave" }, jaws);
+      el("path", { d: "M" + upper.join("L") + "M" + lower.join("L"), class: "gold-edge" }, jaws);
+      el("path", { d: fangs, class: "snake-fang" }, jaws);
+      var nostril = bend(F([31.5, 32.2]));
+      el("circle", { cx: nostril[0], cy: nostril[1], r: Math.max(0.9, 1.4 * fw), class: "snake-nostril" }, jaws);
+    };
   }
 
   function pt(x, y) { return x.toFixed(2) + "," + y.toFixed(2); }
@@ -271,6 +413,19 @@
     function at(px, py) { return pt(cx + px * c - py * s, cy + px * s + py * c); }
     return "M" + at(x, -iy) + "A" + r + "," + r + " 0 1 0 " + at(x, iy) +
       "A" + r + "," + r + " 0 0 1 " + at(x, -iy) + "Z";
+  }
+
+  // A three-pointed crown centred on (cx, cy), rotated clockwise by rot degrees
+  // (0: upright), scaled by s
+  function crownShape(cx, cy, rot, s) {
+    var t = rot * Math.PI / 180, c = Math.cos(t), sn = Math.sin(t);
+    function at(p) { var x = p[0] * s, y = p[1] * s; return pt(cx + x * c - y * sn, cy + x * sn + y * c); }
+    return {
+      body: "M" + [[-12, 9], [-13.5, -6], [-6.5, 0], [0, -10], [6.5, 0], [13.5, -6], [12, 9]].map(at).join("L") + "Z",
+      band: "M" + at([-12.3, 4]) + "L" + at([12.3, 4]),
+      jewels: [[-13.5, -8.2], [0, -12.4], [13.5, -8.2]].map(function (p) { return at(p).split(","); }),
+      r: 2.4 * s
+    };
   }
 
   // A small eight-pointed star, painted on the night half of the face
@@ -357,15 +512,21 @@
       el("textPath", { href: "#" + id, startOffset: "50%" }, t).textContent = l.text;
     });
 
-    // The rim
-    drawOuroboros(svg, C.angle(C.dayToDate(first)));
+    // The rim: the snake's head runs from Blacksun to Nightfest
+    var byKey = {};
+    events.forEach(function (c) { byKey[c.key] = c; });
+    var drawJaws = drawOuroboros(svg, C.angle(byKey.Blacksun.instant), C.angle(byKey.Nightfest.instant));
 
     // Celebrations, set on the gold
     var markers = el("g", { class: "markers" }, svg);
+    // Moons are drawn last, so a full moon right next to a sun stays visible
+    // (a Blacksun on the solstice sits in front of the sun, like an eclipse)
+    var order = events.filter(function (c) { return c.type !== "lunar"; })
+      .concat(events.filter(function (c) { return c.type === "lunar"; }));
     // Hit areas: generous, but never more than half the way to the nearest
     // neighbour, so that close celebrations can each be hovered
-    var spots = events.map(function (c) { return polar(R, C.angle(c.instant)); });
-    events.forEach(function (c, i) {
+    var spots = order.map(function (c) { return polar(R, C.angle(c.instant)); });
+    order.forEach(function (c, i) {
       var a = C.angle(c.instant);
       var nearest = Infinity;
       spots.forEach(function (q, j) {
@@ -387,7 +548,16 @@
       // rays, for the solstices and equinoxes), and a blue-violet crescent for
       // lunar ones, lying along the rim with its horns pointing clockwise
       var jewel = el("g", { class: "jewel" }, g);
-      if (c.type === "lunar") {
+      if (c.type === "heritage") {
+        // A green enamel crown with pearls, for traditions kept on fixed dates,
+        // its points turned towards the centre of the wheel
+        var cr = crownShape(p[0], p[1], a + 180, 1.25);
+        el("path", { d: cr.body, fill: "url(#enamel-heritage)", class: "crown-mark" }, jewel);
+        el("path", { d: cr.band, class: "crown-band" }, jewel);
+        cr.jewels.forEach(function (j) {
+          el("circle", { cx: j[0], cy: j[1], r: cr.r, fill: "url(#pearl)", class: "crown-pearl" }, jewel);
+        });
+      } else if (c.type === "lunar") {
         el("path", { d: crescentPath(p[0], p[1], 15, a), fill: "url(#enamel-lunar)", class: "moon-mark" }, jewel);
       } else if (c.exact) {
         el("path", { d: sunRays(p[0], p[1], 12, 15.5, 33, 25, 11), fill: "url(#enamel-solar)", class: "sun-mark" }, jewel);
@@ -398,8 +568,8 @@
       }
       el("circle", { cx: p[0], cy: p[1], r: hitR, class: "hit" }, g);
 
-      if (c.type === "solar") {
-        // Outside the rim, horizontal
+      if (c.type !== "lunar") {
+        // Solar and heritage celebrations: outside the rim, horizontal
         var lp = polar(R + 88, a);
         var anchor = Math.abs(lp[0]) < 60 ? "middle" : lp[0] > 0 ? "start" : "end";
         var dy = lp[1] < -300 ? -14 : lp[1] > 300 ? 18 : 2;
@@ -417,6 +587,9 @@
         }, g).textContent = c.key;
       }
     });
+
+    // The snake's jaws close over the edges of Nightfest's sun
+    drawJaws(svg, markers.querySelector('.marker[data-key="Nightfest"] .jewel'));
 
     // Centre: tonight's moon and today's date
     var centre = el("g", { class: "centre" }, svg);

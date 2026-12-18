@@ -6,28 +6,30 @@ In the Reality Bending Lab, we follow an astronomical calendar. The year turns o
 overlapping cycles: the **Rise** and **Fall** of the sun (from the winter solstice to the
 summer solstice and back), and the **Bright Days** and **Dark Nights** (from the spring
 equinox to the autumn equinox and back). Eight solar celebrations mark the solstices, the
-equinoxes and the days midway between them; five lunar celebrations fall on full moons.
+equinoxes and the days midway between them; five lunar celebrations fall on full moons; and
+heritage celebrations keep cultural traditions on fixed dates.
 
 The page shows where we are in the year as a wheel, the next celebration, and the dates of
 all celebrations for any year. Celebrations can be added to your calendar app (`.ics`).
 
 ## The celebrations
 
-| Celebration    | Type  | Rule                                  |
-| -------------- | ----- | ------------------------------------- |
-| Winenight      | Lunar | Full moon before Preparationday       |
-| Preparationday | Solar | Midway between Nightfest and Risefest |
-| Innocentnight  | Lunar | Full moon before Risefest             |
-| Risefest       | Solar | Spring equinox                        |
-| Loversnight    | Lunar | Full moon closest to Flowerday        |
-| Flowerday      | Solar | Midway between Risefest and Sunfest   |
-| Sunfest        | Solar | Summer solstice                       |
-| Harvestday     | Solar | Midway between Sunfest and Fallfest   |
-| Fallfest       | Solar | Autumn equinox                        |
-| Deadsnight     | Lunar | Full moon before Rootday              |
-| Rootday        | Solar | Midway between Fallfest and Nightfest |
-| Blacksun       | Lunar | Full moon before Nightfest            |
-| Nightfest      | Solar | Winter solstice                       |
+| Celebration    | Type     | Rule                                  |
+| -------------- | -------- | ------------------------------------- |
+| Kingsday       | Heritage | 6 January (Epiphany, Fête des Rois)   |
+| Winenight      | Lunar    | Full moon before Preparationday       |
+| Preparationday | Solar    | Midway between Nightfest and Risefest |
+| Innocentnight  | Lunar    | Full moon before Risefest             |
+| Risefest       | Solar    | Spring equinox                        |
+| Loversnight    | Lunar    | Full moon closest to Flowerday        |
+| Flowerday      | Solar    | Midway between Risefest and Sunfest   |
+| Sunfest        | Solar    | Summer solstice                       |
+| Harvestday     | Solar    | Midway between Sunfest and Fallfest   |
+| Fallfest       | Solar    | Autumn equinox                        |
+| Deadsnight     | Lunar    | Full moon before Rootday              |
+| Rootday        | Solar    | Midway between Fallfest and Nightfest |
+| Blacksun       | Lunar    | Full moon before Nightfest            |
+| Nightfest      | Solar    | Winter solstice                       |
 
 Dates are calendar days in UK time (the lab is in Brighton).
 
@@ -41,7 +43,7 @@ browser, so it is always up to date.
   the US Naval Observatory for 2024–2040: within ~1 minute.
 - [`js/calendar.js`](js/calendar.js): the rules above, and where we are in the year.
 - [`js/celebrations.js`](js/celebrations.js): names and descriptions. **Edit this file to
-  change the text of a celebration.**
+  change the text of a celebration**, or to add a heritage celebration (a fixed `date`).
 - [`js/app.js`](js/app.js), [`css/style.css`](css/style.css): the page. The theme follows
   the period: a night sky during the Dark Nights, parchment during the Bright Days.
 

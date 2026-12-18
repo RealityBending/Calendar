@@ -85,6 +85,15 @@
     events.Deadsnight = fullMoonBefore("Rootday");
     events.Blacksun = fullMoonBefore("Nightfest");
 
+    // Heritage celebrations: fixed calendar dates (noon UTC is the same day in the UK)
+    var info = root.CELEBRATIONS || {};
+    Object.keys(info).forEach(function (key) {
+      var md = info[key].date;
+      if (!md) return;
+      var instant = new Date(Date.UTC(year, md[0] - 1, md[1], 12));
+      events[key] = { instant: instant, day: labDay(instant), exact: false };
+    });
+
     var list = Object.keys(events).map(function (key) {
       var e = events[key];
       var info = root.CELEBRATIONS ? root.CELEBRATIONS[key] : {};

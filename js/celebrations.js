@@ -1,13 +1,26 @@
 /*
  * The celebrations of the Reality Bending Lab.
  *
- * Edit the text here: names, descriptions and links. The dates themselves
- * are computed in js/calendar.js from the rules below.
+ * Edit the text here: names, descriptions and links. The dates of solar and
+ * lunar celebrations are computed in js/calendar.js from the rules below;
+ * heritage celebrations fall on a fixed date, given as [month, day].
  *
- * type: "solar" (solstices, equinoxes and the days midway between them)
- *       "lunar" (full moons)
+ * type: "solar"    (solstices, equinoxes and the days midway between them)
+ *       "lunar"    (full moons)
+ *       "heritage" (cultural traditions, on fixed calendar dates)
  */
 var CELEBRATIONS = {
+  Kingsday: {
+    type: "heritage",
+    date: [1, 6],
+    alias: "Fête des Rois",
+    rule: "6 January, Epiphany",
+    description:
+      'We share a <i>galette des rois</i>, a puff-pastry and frangipane cake hiding a <i>fève</i>: ' +
+      'whoever finds it is crowned king or queen for the day. Marks the end of the Nightfest season, ' +
+      'when the trees come down. (See <a href="https://en.wikipedia.org/wiki/King_cake">King cake</a> and ' +
+      '<a href="https://en.wikipedia.org/wiki/Epiphany_(holiday)">Epiphany</a>.)'
+  },
   Winenight: {
     type: "lunar",
     rule: "Full moon before Preparationday",
