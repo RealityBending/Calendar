@@ -1,0 +1,524 @@
+/* ==========================================================================
+   Themes: the page follows the period of the year
+   ========================================================================== */
+:root {
+  --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --inscribed: "Cinzel", "Trajan Pro", var(--serif);
+}
+
+:root[data-period="dark"] {
+  color-scheme: dark;
+  --bg: #0a0d1b;
+  --bg-glow: #1a2046;
+  --ink: #ece6d6;
+  --ink-soft: #c4bfb1;
+  --muted: #8d8fa6;
+  --line: rgba(236, 230, 214, 0.14);
+  --line-strong: rgba(236, 230, 214, 0.34);
+  --solar: #ff4f3e;
+  --lunar: #a9a2ff;
+  --card: rgba(255, 255, 255, 0.03);
+  --card-hot: rgba(255, 255, 255, 0.07);
+  --tip-bg: #0e1226;
+}
+
+:root[data-period="bright"] {
+  color-scheme: light;
+  --bg: #f4eddd;
+  --bg-glow: #fffaf0;
+  --ink: #2a2219;
+  --ink-soft: #4b4135;
+  --muted: #86796a;
+  --line: rgba(42, 34, 25, 0.13);
+  --line-strong: rgba(42, 34, 25, 0.32);
+  --solar: #c0110c;
+  --lunar: #4b35b8;
+  --card: rgba(255, 255, 255, 0.45);
+  --card-hot: rgba(255, 255, 255, 0.85);
+  --tip-bg: #fbf6ea;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: radial-gradient(ellipse 120% 70% at 50% 0%, var(--bg-glow), var(--bg) 70%) fixed, var(--bg);
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration-color: var(--line-strong); text-underline-offset: 0.2em; }
+a:hover { text-decoration-color: currentColor; }
+b { font-weight: 600; }
+
+:focus-visible { outline: 2px solid var(--solar); outline-offset: 3px; border-radius: 3px; }
+
+#stars {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  fill: var(--ink);
+  pointer-events: none;
+}
+[data-period="bright"] #stars { display: none; }
+
+/* ==========================================================================
+   Masthead
+   ========================================================================== */
+.masthead {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 64px 24px 8px;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.eyebrow a { text-decoration: none; }
+
+h1 {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(48px, 9vw, 84px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.status {
+  margin: 20px auto 0;
+  max-width: 720px;
+  font-family: var(--serif);
+  font-size: clamp(19px, 2.4vw, 22px);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.status b { color: var(--ink); font-weight: 600; }
+.status .today-is { display: block; color: var(--ink); font-style: italic; }
+
+.cel-link {
+  font-weight: 600;
+  font-style: italic;
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+}
+.cel-link.solar { color: var(--solar); }
+.cel-link.lunar { color: var(--lunar); }
+
+/* ==========================================================================
+   The wheel: a medieval astronomical clock. The face, the gold, the ribbons
+   and the pearls keep their colours in both themes (they are the object);
+   the labels around it follow the page.
+   ========================================================================== */
+.wheel {
+  position: relative;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 8px 12px 0;
+}
+
+/* Details box, shown when hovering a celebration on the wheel */
+.tip {
+  position: absolute;
+  z-index: 5;
+  width: 300px;
+  max-width: calc(100% - 8px);
+  padding: 14px 16px 15px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  background: var(--tip-bg);
+  border: 1px solid rgba(217, 181, 96, 0.55);
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 0 0 3px var(--tip-bg), inset 0 0 0 4px rgba(217, 181, 96, 0.25);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+}
+.tip.show { opacity: 1; visibility: visible; transform: none; }
+.tip p { margin: 0; }
+.tip-name { font-family: var(--serif); font-size: 25px; font-weight: 600; line-height: 1.15; color: var(--ink); }
+.tip-name .alias { font-size: 17px; }
+.tip-date { margin-top: 4px !important; font-size: 13px; color: var(--ink); }
+.tip-rel {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.tip-rule { margin-top: 2px !important; font-size: 12.5px; color: var(--muted); }
+.tip-desc { margin-top: 8px !important; }
+.tip-desc b { color: var(--ink); }
+.tip-desc a { text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .tip { transition: none; } }
+
+#dial {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--sans);
+}
+
+/* Painted face */
+#dial .face-day-0 { stop-color: #243d85; }
+#dial .face-day-1 { stop-color: #16235a; }
+#dial .face-night-0 { stop-color: #0b0e1f; }
+#dial .face-night-1 { stop-color: #04050c; }
+#dial .face-star { fill: #e3c46e; opacity: 0.7; }
+#dial .hub-0 { stop-color: #1b2862; }
+#dial .hub-1 { stop-color: #0b1232; }
+#dial .hub { stroke: #d9b560; stroke-width: 3; }
+#dial .hub-inner { fill: none; stroke: #d9b560; stroke-opacity: 0.55; stroke-width: 1; }
+#dial .spoke { stroke: #d9b560; stroke-opacity: 0.45; stroke-width: 1.2; }
+#dial .spoke-main { stroke-opacity: 0.8; stroke-width: 2; }
+#dial .month-notch { stroke: #d9b560; stroke-opacity: 0.7; stroke-width: 1.6; }
+
+/* Gold */
+#dial .gold-bevel-0, #dial .gold-bevel-5 { stop-color: #5b3c0c; }
+#dial .gold-bevel-1 { stop-color: #a3772a; }
+#dial .gold-bevel-2 { stop-color: #e6c465; }
+#dial .gold-bevel-3 { stop-color: #fbe9ad; }
+#dial .gold-bevel-4 { stop-color: #b0832e; }
+#dial .gold-sheen-0 { stop-color: #fff; stop-opacity: 0.3; }
+#dial .gold-sheen-1 { stop-color: #fff; stop-opacity: 0; }
+#dial .gold-sheen-2 { stop-color: #000; stop-opacity: 0; }
+#dial .gold-sheen-3 { stop-color: #000; stop-opacity: 0.35; }
+#dial .gold-bar-0 { stop-color: #f7e2a0; }
+#dial .gold-bar-1 { stop-color: #d0a445; }
+#dial .gold-bar-2 { stop-color: #8a6220; }
+#dial .sun-disc-0 { stop-color: #fff4c4; }
+#dial .sun-disc-1 { stop-color: #f0c95c; }
+#dial .sun-disc-2 { stop-color: #b5862b; }
+
+#dial .ouroboros { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
+#dial .gold-edge { fill: none; stroke: #4a3109; stroke-width: 1.3; stroke-linejoin: round; }
+#dial .engrave { fill: none; stroke: #4a2f07; stroke-opacity: 0.6; stroke-width: 1.1; stroke-linecap: round; }
+#dial .engrave-lit { fill: none; stroke: #fff4cc; stroke-opacity: 0.45; stroke-width: 0.9; stroke-linecap: round; transform: translate(0.9px, 0.9px); }
+#dial .snake-eye { fill: #2e1d04; }
+#dial .snake-glint { fill: #fff6d6; }
+
+/* Celebrations: red enamel suns, blue-violet enamel moons */
+#dial .enamel-solar-0 { stop-color: #ff2a1a; }
+#dial .enamel-solar-1 { stop-color: #b8070b; }
+#dial .enamel-solar-disc-0 { stop-color: #ff8a66; }
+#dial .enamel-solar-disc-1 { stop-color: #f01a10; }
+#dial .enamel-solar-disc-2 { stop-color: #a50508; }
+#dial .enamel-lunar-0 { stop-color: #9a8fff; }
+#dial .enamel-lunar-1 { stop-color: #3a249e; }
+#dial .sun-mark { stroke: #4a0405; stroke-width: 0.9; stroke-linejoin: round; }
+#dial .moon-mark { stroke: #140c40; stroke-width: 1; stroke-linejoin: round; }
+/* Pearl, for the moon in the centre */
+#dial .pearl-0 { stop-color: #fff; }
+#dial .pearl-1 { stop-color: #eef0f6; }
+#dial .pearl-2 { stop-color: #b3b9ca; }
+#dial .pearl-3 { stop-color: #7f869b; }
+
+#dial .marker { cursor: pointer; outline: none; }
+#dial .marker .hit { fill: transparent; }
+#dial .marker .jewel { transition: transform 0.2s ease; transform-box: fill-box; transform-origin: center; pointer-events: none; }
+#dial .marker .pulse { pointer-events: none; }
+#dial .marker.hot .jewel,
+#dial .marker:focus-visible .jewel { transform: scale(1.25); }
+#dial .marker:focus-visible .hit { stroke: #f3e3b0; stroke-width: 2; }
+
+#dial .pulse {
+  fill: none;
+  stroke: #f3e3b0;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 2.4s ease-out infinite;
+}
+@keyframes pulse {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+/* Lettering */
+#dial .month {
+  font-family: var(--inscribed);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  fill: var(--muted);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+#dial .label { transition: fill 0.2s ease; }
+#dial .solar-label { font-family: var(--serif); font-size: 27px; font-weight: 600; fill: var(--ink); }
+#dial .label-date { font-family: var(--inscribed); font-size: 13px; letter-spacing: 0.06em; fill: var(--muted); }
+#dial .lunar-label {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 20px;
+  font-weight: 600;
+  fill: #e9e4d6;
+  opacity: 0.9;
+  dominant-baseline: central;
+}
+#dial .marker.hot .solar-label { fill: var(--solar); }
+#dial .marker.hot .lunar-label { fill: #fff; opacity: 1; }
+
+#dial .cyc { text-anchor: middle; }
+#dial .cyc-season { font-family: var(--serif); font-style: italic; font-size: 24px; fill: #efe3c2; opacity: 0.85; }
+#dial .cyc-phase,
+#dial .cyc-period { font-family: var(--inscribed); font-size: 14px; font-weight: 600; letter-spacing: 0.22em; fill: #e2c674; opacity: 0.9; }
+
+/* Centre */
+#dial .moon-dark { fill: #0a1030; }
+#dial .moon-rim { fill: none; stroke: #d9b560; stroke-width: 1.5; }
+#dial .centre-date { font-family: var(--inscribed); font-size: 26px; font-weight: 600; fill: #f1dfa6; text-anchor: middle; }
+#dial .centre-sub {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  fill: #e9dcb6;
+  opacity: 0.62;
+  text-anchor: middle;
+}
+
+/* The hand and its sun */
+#dial .hand { pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)); }
+#dial .hand.animate { transition: transform 1.8s cubic-bezier(0.22, 0.8, 0.24, 1); }
+#dial .hand-needle,
+#dial .sun-rays,
+#dial .sun-disc,
+#dial .hand-pivot { stroke: #5c400e; stroke-width: 0.9; stroke-linejoin: round; }
+
+@media (prefers-reduced-motion: reduce) {
+  #dial .pulse { animation: none; opacity: 0.6; }
+}
+
+/* Small screens: fewer, larger labels on the wheel (everything is in the list below) */
+@media (max-width: 620px) {
+  #dial .lunar-label,
+  #dial .label-date,
+  #dial .cyc-season { display: none; }
+  #dial .solar-label { font-size: 40px; }
+  #dial .month { font-size: 22px; letter-spacing: 0.06em; }
+  #dial .cyc-phase,
+  #dial .cyc-period { font-size: 20px; letter-spacing: 0.14em; }
+  #dial .centre-date { font-size: 34px; }
+  #dial .centre-sub { font-size: 16px; letter-spacing: 0.06em; }
+}
+
+/* Year navigation */
+.year-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+.year-nav button {
+  font: inherit;
+  color: var(--ink-soft);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.year-nav button:hover { border-color: var(--line-strong); color: var(--ink); background: var(--card); }
+#nav-prev, #nav-next { width: 36px; height: 36px; font-size: 22px; line-height: 1; padding: 0 0 3px; }
+.nav-year { font-family: var(--serif); font-size: 30px; font-weight: 600; min-width: 3.2em; text-align: center; }
+.nav-today { font-size: 13px; padding: 6px 14px; }
+.nav-today[hidden] { display: none; }
+
+/* ==========================================================================
+   Legend (under the wheel)
+   ========================================================================== */
+.legend {
+  list-style: none;
+  width: fit-content;
+  max-width: 100%;
+  margin: 22px auto 0;
+  padding: 0 20px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.legend li + li { margin-top: 4px; }
+.legend b { font-weight: 600; }
+.legend .solar b { color: var(--solar); }
+.legend .lunar b { color: var(--lunar); }
+.legend .glyph { width: 12px; height: 12px; }
+
+.glyph {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  vertical-align: 0.05em;
+  background: currentColor;
+}
+/* Small suns and moons, as on the wheel */
+.solar .glyph,
+.lunar .glyph {
+  width: 13px;
+  height: 13px;
+  margin-right: 6px;
+  vertical-align: -0.12em;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.solar .glyph {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Ccircle r='4.7'/%3E%3Cpath d='M-1.64,-5.36L0,-9.6L1.64,-5.36ZM2.63,-4.94L5.66,-5.66L4.94,-2.63ZM5.36,-1.64L9.6,0L5.36,1.64ZM4.94,2.63L5.66,5.66L2.63,4.94ZM1.64,5.36L0,9.6L-1.64,5.36ZM-2.63,4.94L-5.66,5.66L-4.94,2.63ZM-5.36,1.64L-9.6,0L-5.36,-1.64ZM-4.94,-2.63L-5.66,-5.66L-2.63,-4.94Z'/%3E%3C/svg%3E");
+  background: linear-gradient(135deg, #ff2a1a, #b8070b);
+}
+.lunar .glyph {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M5.25,-8.18A8.6,8.6 0 1 0 5.25,8.18A8.6,8.6 0 0 1 5.25,-8.18Z'/%3E%3C/svg%3E");
+  background: linear-gradient(135deg, #9a8fff, #3a249e);
+}
+
+/* ==========================================================================
+   Celebrations list
+   ========================================================================== */
+.celebrations {
+  max-width: 760px;
+  margin: 56px auto 0;
+  padding: 0 20px;
+}
+
+.list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+h2 { margin: 0; font-family: var(--serif); font-size: 36px; font-weight: 500; }
+.list-head .intro { flex-basis: 100%; margin: 0; color: var(--ink-soft); }
+.list-head .intro b { color: var(--ink); }
+
+.ics {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.ics:hover { background: var(--card-hot); }
+.ics span { color: var(--muted); font-size: 12px; margin-left: 2px; }
+
+.list { list-style: none; margin: 0; padding: 0; }
+
+.cel {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 20px;
+  padding: 22px 16px;
+  margin: 0 -16px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 6px;
+  scroll-margin: 40px;
+  transition: background 0.25s ease, opacity 0.25s ease;
+}
+.cel.hot { background: var(--card-hot); }
+.cel.past { opacity: 0.55; }
+.cel.past:hover, .cel.past.hot { opacity: 1; }
+.cel.next, .cel.today { background: var(--card); }
+.cel.next::before, .cel.today::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18px;
+  bottom: 18px;
+  width: 2px;
+  border-radius: 2px;
+}
+.cel.solar.next::before, .cel.solar.today::before { background: var(--solar); }
+.cel.lunar.next::before, .cel.lunar.today::before { background: var(--lunar); }
+.cel.flash { animation: flash 1.6s ease-out; }
+@keyframes flash {
+  0% { background: var(--card-hot); box-shadow: 0 0 0 1px var(--line-strong); }
+  100% { box-shadow: 0 0 0 1px transparent; }
+}
+
+.cel-date { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 2px; }
+.cel-day { font-family: var(--serif); font-size: 40px; font-weight: 500; line-height: 0.95; }
+.cel-mon { font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; margin-top: 4px; }
+.cel-dow { font-size: 12px; color: var(--muted); }
+.solar .cel-mon { color: var(--solar); }
+.lunar .cel-mon { color: var(--lunar); }
+
+.cel h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.cel h3 .glyph { vertical-align: 0.2em; }
+.alias { font-style: italic; font-weight: 500; font-size: 20px; color: var(--muted); margin-left: 4px; }
+.rel {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 10px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  vertical-align: 0.35em;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.next .rel, .today .rel { color: var(--ink); border-color: var(--line-strong); }
+
+.rule { margin: 6px 0 0; font-size: 13px; letter-spacing: 0.02em; color: var(--muted); }
+.desc { margin: 8px 0 0; color: var(--ink-soft); }
+.desc b { color: var(--ink); }
+
+@media (max-width: 520px) {
+  .cel { grid-template-columns: 56px 1fr; gap: 14px; }
+  .cel-day { font-size: 32px; }
+  .cel h3 { font-size: 24px; }
+  .rel { margin-left: 0; display: table; margin-top: 6px; vertical-align: baseline; }
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+footer {
+  max-width: 640px;
+  margin: 56px auto 0;
+  padding: 0 24px 56px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}

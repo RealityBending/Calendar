@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-period="dark">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Calendar · Reality Bending Lab</title>
+        <meta
+            name="description"
+            content="The Reality Bending Lab's astronomical calendar: solstices, equinoxes, full moons, and the celebrations in between."
+        />
+        <link
+            rel="icon"
+            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Ccircle r='8.5' fill='none' stroke='%23f2b544' stroke-width='1.5'/%3E%3Ccircle cx='0' cy='-8.5' r='3' fill='%23f2b544'/%3E%3C/svg%3E"
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap"
+        />
+        <link rel="stylesheet" href="css/style.css" />
+    </head>
+    <body>
+        <svg id="stars" aria-hidden="true"></svg>
+
+        <header class="masthead">
+            <p class="eyebrow"><a href="https://realitybending.github.io/">Reality Bending Lab</a></p>
+            <h1>Calendar</h1>
+            <p class="status" id="status" aria-live="polite"></p>
+        </header>
+
+        <main>
+            <section class="wheel" aria-label="The year as a wheel">
+                <svg id="dial" viewBox="-700 -615 1400 1230"></svg>
+                <div id="tip" class="tip" role="tooltip" aria-hidden="true"></div>
+                <nav class="year-nav" aria-label="Year">
+                    <button type="button" id="nav-prev" aria-label="Previous year">&#8249;</button>
+                    <span id="nav-year" class="nav-year"></span>
+                    <button type="button" id="nav-next" aria-label="Next year">&#8250;</button>
+                    <button type="button" id="nav-today" class="nav-today" hidden>Back to today</button>
+                </nav>
+                <ul class="legend">
+                    <li class="solar">
+                        <span class="glyph"></span><b>Solar celebrations</b> mark the solstices, the equinoxes, and their halfways.
+                    </li>
+                    <li class="lunar"><span class="glyph"></span><b>Lunar celebrations</b> fall on full moons.</li>
+                </ul>
+            </section>
+
+            <section class="celebrations" aria-labelledby="list-title">
+                <div class="list-head">
+                    <h2 id="list-title">Celebrations of <span id="list-year"></span></h2>
+                    <button type="button" id="ics" class="ics">Add to your calendar <span>.ics</span></button>
+                    <p class="intro">
+                        In the Reality Bending Lab, we follow an astronomical calendar. The year turns on two overlapping cycles: the
+                        <b>Rise</b> and <b>Fall</b> of the sun, from the winter solstice to the summer solstice and back, and the
+                        <b>Bright Days</b> and <b>Dark Nights</b>, from the spring equinox to the autumn equinox and back.
+                    </p>
+                </div>
+                <ol id="list" class="list"></ol>
+            </section>
+        </main>
+
+        <footer>
+            <p>
+                Dates are computed in your browser from the positions of the Sun and the Moon (Meeus, <i>Astronomical Algorithms</i>), for
+                the lab's home in Brighton (UK time). <a href="https://github.com/RealityBending/Calendar">Source on GitHub</a>.
+            </p>
+        </footer>
+
+        <script src="js/astro.js"></script>
+        <script src="js/celebrations.js"></script>
+        <script src="js/calendar.js"></script>
+        <script src="js/app.js"></script>
+    </body>
+</html>
