@@ -28,7 +28,7 @@ jobs:
   remind:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7 # v6.0.3 or later: this repository uses SHA-256 commit IDs
       - name: Send reminders
         run: node discord/notify.js
         env:
