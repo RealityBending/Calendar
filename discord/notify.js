@@ -41,15 +41,6 @@ var REMINDERS = [
       return "📅 **Celebration: " + c.key + "** is in 2 weeks (" + dayText(c.day) + "). " +
         "Time to plan something!";
     }
-  },
-  // TEMPORARY, to test the webhook on 29 December 2026, 8 days before Kingsday.
-  // Remove together with the push trigger in .github/workflows/discord.yml.
-  {
-    days: 8,
-    text: function (c) {
-      return "📅 **Celebration: " + c.key + "** is in 8 days (" + dayText(c.day) + "). " +
-        "Time to plan something!";
-    }
   }
 ];
 

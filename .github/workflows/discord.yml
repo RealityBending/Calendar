@@ -7,11 +7,6 @@ on:
     # Every day at 08:17 UTC (08:17 in winter, 09:17 in summer in the UK). Off the hour,
     # when GitHub is busiest; runs can still start a little late.
     - cron: "17 8 * * *"
-  # TEMPORARY, to test the webhook on 29 December 2026: also run when this file is pushed.
-  # Remove together with the 8-day reminder in discord/notify.js.
-  push:
-    branches: [main]
-    paths: [".github/workflows/discord.yml"]
   # A "Run workflow" button on the Actions tab, to test: pick a date to see what would be
   # sent that day. It only prints the messages unless "dry run" is unticked.
   workflow_dispatch:
